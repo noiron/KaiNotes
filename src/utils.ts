@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { TextDecoder } from 'util';
-import { posix } from 'path';
 import * as fs from 'fs';
 import { isMarkdownFile, extractFileTags } from 'kainotes-tools';
 import { UNTAGGED } from './constants';
@@ -56,14 +55,14 @@ export async function walk(folder: vscode.Uri): Promise<string[]> {
       continue;
     }
 
-    const filePath = posix.join(folder.path, name);
+    const child = vscode.Uri.joinPath(folder, name);
     if (type === vscode.FileType.File) {
-      list.push(filePath);
+      list.push(child.fsPath);
     } else if (type === vscode.FileType.Directory) {
       if (name.startsWith('.')) {
         continue;
       }
-      const subList = await walk(vscode.Uri.file(filePath));
+      const subList = await walk(child);
       list.push(...subList);
     }
   }
