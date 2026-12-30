@@ -1,5 +1,8 @@
 # Change Log
 
+0.0.15(2026-12-30)
+  - Fix duplicate drive letters on Windows that prevented notes from appearing or opening in the Files for Tag view.
+
 0.0.14(2023-10-21)
   - Use dynamic weight factor for tag cloud.
 
