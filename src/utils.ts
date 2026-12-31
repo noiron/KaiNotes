@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 import { TextDecoder } from 'util';
 import * as fs from 'fs';
-import { isMarkdownFile, extractFileTags } from 'kainotes-tools';
+import * as path from 'path';
+import { isMarkdownFile, extractFileTags, extractTitleFromContent } from 'kainotes-tools';
 import { UNTAGGED } from './constants';
 
 /**
@@ -12,6 +13,12 @@ import { UNTAGGED } from './constants';
 export async function readFileContent(filePath: string): Promise<string> {
   const content = await vscode.workspace.fs.readFile(vscode.Uri.file(filePath));
   return new TextDecoder().decode(content);
+}
+
+export function getFileLabel(file: string, content: string): string {
+  // The title extractor expects at least one non-empty line.
+  const title = content.trim() ? extractTitleFromContent(content) : '';
+  return title || path.basename(file);
 }
 
 export interface Tags {

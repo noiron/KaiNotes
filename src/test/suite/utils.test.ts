@@ -1,6 +1,5 @@
 import * as assert from 'assert';
-import * as fs from 'fs';
-import * as vscode from 'vscode';
+import * as path from 'path';
 import {
   isMarkdownFile,
   purifyTag,
@@ -8,9 +7,11 @@ import {
   extractFileTags,
   extractFileTitle,
 } from 'kainotes-tools';
-import { readFileContent } from '../../utils';
+import { getFileLabel, readFileContent } from '../../utils';
 
 suite('Utils Test Suite', () => {
+  const filePath = path.resolve(__dirname, '../../../src/test/files-for-test/index.md');
+
   test('Test purifyTag() function', () => {
     assert.strictEqual(purifyTag('#js'), 'js');
     assert.strictEqual(purifyTag('js'), 'js');
@@ -42,7 +43,6 @@ suite('Utils Test Suite', () => {
   });
 
   test('Test extractFileTags() Function', async () => {
-    const filePath = process.cwd() + '/src/test/files-for-test/index.md';
     assert.deepStrictEqual(await extractFileTags(filePath, readFileContent), [
       'vscode',
       'javascript',
@@ -50,10 +50,20 @@ suite('Utils Test Suite', () => {
   });
 
   test('Test getFileTitle() Function', async () => {
-    const filePath = process.cwd() + '/src/test/files-for-test/index.md';
     assert.strictEqual(
       await extractFileTitle(filePath, readFileContent),
       'This is a markdown file for test'
     );
+  });
+
+  test('Files for Tag keeps the first heading as the label', () => {
+    assert.strictEqual(getFileLabel('one.md', '\n# Note title\n#work'), 'Note title');
+  });
+
+  test('Files for Tag uses the file name when there is no title', () => {
+    const file = path.join('folder', 'my note.markdown');
+    for (const content of ['#work', 'Body #work', '## Section', '# ', '', '  \r\n\t']) {
+      assert.strictEqual(getFileLabel(file, content), 'my note.markdown');
+    }
   });
 });
