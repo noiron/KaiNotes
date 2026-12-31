@@ -4,8 +4,9 @@ import {
   walk,
   sortFileByEditTime,
   readFileContent,
+  getFileLabel,
 } from './utils';
-import { getFilesContainTag, extractFileTitle } from 'kainotes-tools';
+import { getFilesContainTag } from 'kainotes-tools';
 import { UNTAGGED } from './constants';
 
 export class FilesProvider implements vscode.TreeDataProvider<FileItem> {
@@ -67,10 +68,8 @@ export class FilesProvider implements vscode.TreeDataProvider<FileItem> {
         )
       )
       .map(async (file) => {
-        const title = await extractFileTitle(
-          path.join(folderUri.fsPath, file),
-          readFileContent
-        );
+        const content = await readFileContent(path.join(folderUri.fsPath, file));
+        const title = getFileLabel(file, content);
 
         return new FileItem(title, file, vscode.TreeItemCollapsibleState.None, {
           command: 'kainotes.openFile',
